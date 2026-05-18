@@ -1,0 +1,83 @@
+import java.util.HashMap;
+import java.util.Map;
+
+class Account {
+    private int id;
+    private double balance;
+
+    public Account(int id, double balance) {
+        this.id = id;
+        this.balance = balance;
+    }
+
+    public int getId() {
+        return id; 
+        
+    }
+    public double getBalance() {
+        return balance; 
+        
+    }
+
+    public void deposit(double amount) {
+        balance += amount;
+    }
+
+    public void withdraw(double amount) {
+        balance -= amount;
+    }
+}
+
+class BankService {
+    private Map<Integer, Account> accounts = new HashMap<>();
+
+    public void createAccount(int id, double balance) {
+        accounts.put(id, new Account(id, balance));
+    }
+
+    public Account getAccount(int id) {
+        if (!accounts.containsKey(id)) {
+            throw new RuntimeException("Account not found");
+        }
+        return accounts.get(id);
+    }
+
+ //transfer amount logic
+    public synchronized void transfer(int fromId, int toId, double amount) {
+        if (amount <= 0) throw new RuntimeException("Invalid amount");
+
+        Account from = getAccount(fromId);
+        Account to = getAccount(toId);
+
+        if (from.getBalance() < amount) {
+            throw new RuntimeException("Insufficient funds");
+        }
+
+        from.withdraw(amount);
+        to.deposit(amount);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        BankService bank = new BankService();
+
+        // Creating accounts
+        bank.createAccount(1, 100);
+        bank.createAccount(2, 50);
+
+        // Before transfer
+        System.out.println("Before:");
+        System.out.println("Account 1: " + bank.getAccount(1).getBalance());
+        System.out.println("Account 2: " + bank.getAccount(2).getBalance());
+
+        // Transfer money
+        bank.transfer(1, 2, 30);
+
+        // After transfer
+        System.out.println("\nAfter:");
+        System.out.println("Account 1: " + bank.getAccount(1).getBalance());
+        System.out.println("Account 2: " + bank.getAccount(2).getBalance());
+    }
+}
+
